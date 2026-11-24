@@ -1,12 +1,15 @@
-#include <limits>
-#include <stdexcept>
+#include <algorithm>
 
 #include "Attributes.h"
 
-Health::Health(int value) : value(value < 0 ? 0 : value) {}
+Health::Health(int value) : value(value < 0 ? 0 : value), maxValue(this->value) {}
 
 int Health::getValue() const {
     return value;
+}
+
+int Health::getMaxValue() const {
+    return maxValue;
 }
 
 void Health::decrease(int amount) {
@@ -20,10 +23,7 @@ void Health::decrease(int amount) {
 
 void Health::increase(int amount) {
     if (amount > 0) {
-        if (amount > std::numeric_limits<int>::max() - value) {
-            throw std::overflow_error("Health::increase");
-        }
-        value += amount;
+        value += std::min(amount, maxValue - value);
     }
 }
 

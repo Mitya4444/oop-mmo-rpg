@@ -2,18 +2,20 @@
 
 // Контракт классов-атрибутов:
 // Health - изменяемый атрибут: значение меняется только через decrease/increase
-// с проверками (не ниже нуля, защита от переполнения).
-// Armor и Attack - неизменяемые после создания: модификаторов нет, присваивание
-// удалено; копирование разрешено осознанно, юнит копирует атрибуты в свои поля.
+// с проверками (от нуля до начального значения)
+// Armor и Attack - неизменяемые после создания: модификаторов нет,
+// копирование разрешено осознанно, юнит копирует атрибуты в свои поля
 class Health {
 public:
     explicit Health(int value);
     int getValue() const;
+    int getMaxValue() const;
     void decrease(int amount);
     void increase(int amount);
     bool isZero() const;
 private:
     int value;
+    int maxValue;
 };
 
 class Armor {
