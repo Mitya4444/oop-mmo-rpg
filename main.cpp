@@ -456,22 +456,22 @@ void showScenarioCommand(GameFacade& facade, const std::string& input) {
 void printBoardLegend() {
     std::cout << "B - Base, # - Barracks, $ - Chest, ! - Trap, + - Altar, E - Energy\n"
               << ". - Plains, * - Forest, ~ - Swamp, ^ - Mountains\n"
-              << "I - Infantry, P - Spearman, S - Swordsman, L - LightArcher, H - HeavyArcher\n"
-              << "C - Cataphract, R - HorseArcher, A - Archer, M - Mage, F - FlyingUnit\n";
+              << "P - Spearman, S - Swordsman, L - LightArcher, H - HeavyArcher\n"
+              << "C - Cataphract, R - HorseArcher\n";
 }
 
 void showScenarios(GameFacade& facade, const GameField& field, const Base& base) {
     printBoardLegend();
     std::cout << "\n=== Scenario 1: Create units ===\n";
     printBoard(field, base);
-    showScenarioCommand(facade, "create unit infantry at 5,5");
+    showScenarioCommand(facade, "create unit swordsman at 5,5");
     showScenarioCommand(facade, "create unit spearman at 4,5");
     printBoard(field, base);
     showScenarioCommand(facade, "stats units");
-    const Unit* infantry = field.getUnit(5, 5);
+    const Unit* swordsman = field.getUnit(5, 5);
     const Unit* spearman = field.getUnit(4, 5);
-    require(infantry && spearman, "Missing demo units");
-    const std::string first = std::to_string(infantry->getId());
+    require(swordsman && spearman, "Missing demo units");
+    const std::string first = std::to_string(swordsman->getId());
     const std::string second = std::to_string(spearman->getId());
 
     std::cout << "\n=== Scenario 2: Move, attack and heal ===\n";
@@ -485,7 +485,7 @@ void showScenarios(GameFacade& facade, const GameField& field, const Base& base)
     showScenarioCommand(facade, "build barracks at 3,3");
     showScenarioCommand(facade, "research attack_upgrade");
     require(!field.getBuildings().empty(), "Missing demo barracks");
-    showScenarioCommand(facade, "produce infantry in " +
+    showScenarioCommand(facade, "produce swordsman in " +
                         std::to_string(field.getBuildings().front().id));
     printBoard(field, base);
     showScenarioCommand(facade, "stats buildings");

@@ -13,14 +13,14 @@ g++ -std=c++17 *.cpp -o game.exe
 ## Пример команд
 
 text
-create unit infantry at 5,5
+create unit swordsman at 5,5
 create unit spearman at 4,5
 move unit 1 to 5,4
 attack unit 1 target 2
 heal unit 1 target 2
 build barracks at 3,3
 research attack_upgrade
-produce infantry in 1
+produce swordsman in 1
 move unit 1 to 1,0
 collect unit 1 from 2
 distribute wood to barracks 50

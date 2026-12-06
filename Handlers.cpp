@@ -14,9 +14,7 @@ bool readUnitType(std::string name, UnitKind& type) {
     const std::pair<const char*, UnitKind> types[] = {
         {"swordsman", UnitKind::Swordsman}, {"spearman", UnitKind::Spearman},
         {"lightarcher", UnitKind::LightArcher}, {"heavyarcher", UnitKind::HeavyArcher},
-        {"cataphract", UnitKind::Cataphract}, {"horsearcher", UnitKind::HorseArcher},
-        {"infantry", UnitKind::Infantry}, {"archer", UnitKind::Archer},
-        {"mage", UnitKind::Mage}, {"flyingunit", UnitKind::FlyingUnit}
+        {"cataphract", UnitKind::Cataphract}, {"horsearcher", UnitKind::HorseArcher}
     };
     for (const auto& entry : types) {
         if (name == entry.first) {
@@ -279,7 +277,7 @@ CommandResult HelpHandler::handle(const std::string& cmd) {
         "endTurn\n"
         "help\n"
         "Types: Swordsman, Spearman, LightArcher, HeavyArcher, Cataphract, "
-        "HorseArcher, Infantry, Archer, Mage, FlyingUnit\n"
+        "HorseArcher\n"
         "Coordinates start at 0. Use stats units and stats buildings to find IDs.\n"
         "Use stats resources to find chest IDs. Stand on a chest to collect it.\n"};
 }
