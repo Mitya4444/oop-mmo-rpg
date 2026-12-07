@@ -1,4 +1,5 @@
 #include "Base.h"
+#include "GameLog.h"
 
 #include <algorithm>
 #include <chrono>
@@ -104,6 +105,7 @@ std::shared_ptr<Unit> Base::createUnit(UnitKind type, int unitX, int unitY,
     }
 
     field.placeBase(*this);
+    recordGameLog(logger_, "INFO", "BASE", "Created ", *unit, " at ", *this);
     return unit;
 }
 
@@ -153,6 +155,9 @@ void Base::takeDamage(int damage) {
 
     if (health < 0) {
         health = 0;
+    }
+    if (isDestroyed()) {
+        recordGameLog(logger_, "ALERT", "BASE", "Destroyed ", *this);
     }
 }
 
@@ -256,6 +261,7 @@ bool Base::researchAttack() {
     }
     attackUpgrade = true;
     spendResources(cost);
+    recordGameLog(logger_, "INFO", "BASE", "Completed attack_upgrade at ", *this);
     return true;
 }
 

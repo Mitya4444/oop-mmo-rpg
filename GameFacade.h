@@ -3,6 +3,8 @@
 #include "GameMediator.h"
 #include "Handler.h"
 
+class LoggingProxy;
+
 class GameFacade {
 public:
     GameFacade(Base& base, GameField& field);
@@ -21,10 +23,13 @@ public:
 
     CommandResult interact(std::size_t unitId);
     CommandResult endTurn();
+    CommandResult setLogger(const std::string& type, const std::string& filename);
+    CommandResult setLogFormat(const std::string& type);
     CommandResult processInput(const std::string& input);
 
 private:
     CommandResult execute(const Command& command);
+    std::shared_ptr<LoggingProxy> logger_;
     GameMediator mediator_;
     std::unique_ptr<Handler> firstHandler_;
 };

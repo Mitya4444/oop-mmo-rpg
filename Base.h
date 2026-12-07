@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <iosfwd>
 #include <memory>
 #include <vector>
 
@@ -9,6 +10,8 @@
 #include "UnitEvent.h"
 #include "UnitKind.h"
 
+class GameFacade;
+class ILogger;
 class GameField;
 
 #include "Resources.h"
@@ -53,6 +56,7 @@ public:
 private:
     friend class GameField;
     friend class GameController;
+    friend class GameFacade;
 
     void takeDamage(int damage);
 
@@ -66,6 +70,7 @@ private:
     int maxUnits;
     int defenseLevel;
 
+    std::weak_ptr<ILogger> logger_;
     Resources resources;
     bool attackUpgrade = false;
 
@@ -77,3 +82,5 @@ private:
     std::size_t destroyedUnitCount = 0;
     std::vector<UnitEvent> eventLog;
 };
+
+std::ostream& operator<<(std::ostream& out, const Base& object);

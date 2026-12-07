@@ -1,4 +1,5 @@
 #include "GameMediator.h"
+#include "GameLog.h"
 #include <limits>
 #include <sstream>
 #include <stdexcept>
@@ -103,7 +104,10 @@ CommandResult GameMediator::buildBuilding(const std::string& type, int x, int y)
         return {false, "Invalid building position"};
     }
     base.spendResources(cost);
-    return {true, "Barracks built, ID: " + std::to_string(field.getBuildings().back().id)};
+    const auto id = field.getBuildings().back().id;
+    recordGameLog(field.logger_, "INFO", "BASE", "Built ", type, " #", id,
+                  " at (", x, ',', y, ") from ", base);
+    return {true, "Barracks built, ID: " + std::to_string(id)};
 }
 
 CommandResult GameMediator::research(const std::string& name) {
@@ -221,6 +225,7 @@ CommandResult GameMediator::collectResource(std::size_t unitId, std::size_t sour
         !dynamic_cast<const TreasureChest*>(field.getNeutralObjectAt(x, y))) {
         return {false, "Unit must stand on a resource chest"};
     }
+    const int goldBefore = base.getResources().gold;
     try {
         if (!controller.interactWithNeutralObject(x, y)) {
             return {false, "Resource already collected"};
@@ -229,6 +234,8 @@ CommandResult GameMediator::collectResource(std::size_t unitId, std::size_t sour
     catch (const std::overflow_error&) {
         return {false, "Resource limit reached"};
     }
+    recordGameLog(field.logger_, "INFO", UnitLogSource{*unit}, "Collected ",
+                  base.getResources().gold - goldBefore, " gold with ", *unit);
     return {true, "Resource collected"};
 }
 

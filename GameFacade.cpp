@@ -1,11 +1,14 @@
 #include "GameFacade.h"
 #include "Commands.h"
 #include "Handlers.h"
+#include "GameLog.h"
+#include "LoggingProxy.h"
 
+#include <stdexcept>
 #include <utility>
 
 GameFacade::GameFacade(Base& base, GameField& field)
-    : mediator_(base, field) {
+    : logger_(std::make_shared<LoggingProxy>()), mediator_(base, field) {
     auto prepend = [this](std::unique_ptr<Handler> handler) {
         handler->setNext(std::move(firstHandler_));
         firstHandler_ = std::move(handler);
@@ -24,6 +27,10 @@ GameFacade::GameFacade(Base& base, GameField& field)
     prepend(std::make_unique<AttackHandler>(*this));
     prepend(std::make_unique<MoveHandler>(*this));
     prepend(std::make_unique<CreateHandler>(*this));
+    prepend(std::make_unique<LoggingHandler>(*this));
+
+    base.logger_ = logger_;
+    field.logger_ = logger_;
 }
 
 CommandResult GameFacade::execute(const Command& command) {
@@ -79,6 +86,46 @@ CommandResult GameFacade::endTurn() {
     return execute(EndTurnCommand());
 }
 
+CommandResult GameFacade::setLogger(const std::string& type, const std::string& filename) {
+    try {
+        logger_->setLoggerFromString(type, filename);
+    }
+    catch (const std::runtime_error& error) {
+        return {false, error.what()};
+    }
+    catch (const std::invalid_argument& error) {
+        return {false, error.what()};
+    }
+    return {true, "Logger: " + type};
+}
+
+CommandResult GameFacade::setLogFormat(const std::string& type) {
+    try {
+        logger_->setFormatterFromString(type);
+    }
+    catch (const std::invalid_argument& error) {
+        return {false, error.what()};
+    }
+    return {true, "Log format: " + type};
+}
+
 CommandResult GameFacade::processInput(const std::string& input) {
+    std::istringstream command(input);
+    std::string action;
+    command >> action;
+    if (action == "set_format") {
+        // Команда смены формата записывается уже в новом формате
+        auto result = firstHandler_->handle(input);
+        recordGameLog(logger_, "INFO", "USER", input);
+        return result;
+    }
+    recordGameLog(logger_, "INFO", "USER", input);
+    if (action == "exit") {
+        command >> std::ws;
+        if (command.eof()) {
+            return {true, "Game finished"};
+        }
+        return {false, "Usage: exit"};
+    }
     return firstHandler_->handle(input);
 }

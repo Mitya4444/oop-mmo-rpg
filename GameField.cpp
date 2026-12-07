@@ -1,4 +1,5 @@
 #include "GameField.h"
+#include "GameLog.h"
 
 #include <cmath>
 #include <limits>
@@ -179,7 +180,13 @@ bool GameField::setTerrain(int x, int y, std::unique_ptr<Terrain> terrain) {
         return false;
     }
 
-    return map.setTerrain(x, y, std::move(terrain));
+    const Terrain* changed = terrain.get();
+    if (!map.setTerrain(x, y, std::move(terrain))) {
+        return false;
+    }
+    recordGameLog(logger_, "INFO", "ENV", "Terrain changed at (", x, ',', y,
+                  ") to ", changed->getName());
+    return true;
 }
 
 TerrainProxy GameField::getTerrain(int x, int y) const {

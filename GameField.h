@@ -9,6 +9,8 @@
 #include "Building.h"
 #include "TerrainMap.h"
 
+class GameFacade;
+class ILogger;
 class UnitFactory;
 enum class UnitKind;
 
@@ -64,6 +66,7 @@ public:
 
 private:
     friend class GameController;
+    friend class GameFacade;
     friend class GameMediator;
     friend class Base;
     friend class Unit;
@@ -83,6 +86,7 @@ private:
     void updateUnitFields() noexcept;
     bool insideBounds(int x, int y) const;
 
+    std::weak_ptr<ILogger> logger_;
     int width;
     int height;
     int maxUnits;

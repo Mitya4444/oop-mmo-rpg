@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstddef>
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -113,3 +114,5 @@ private:
     double terrainSpeedModifier;
     int terrainDefenseBonus;
 };
+
+std::ostream& operator<<(std::ostream& out, const Unit& object);

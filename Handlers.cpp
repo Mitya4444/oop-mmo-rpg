@@ -275,9 +275,51 @@ CommandResult HelpHandler::handle(const std::string& cmd) {
         "stats [all|units|buildings|resources|research]\n"
         "interact unit <id>\n"
         "endTurn\n"
+        "set_logger console | file <filename> | null\n"
+        "set_format <text|json|csv>\n"
         "help\n"
+        "exit\n"
         "Types: Swordsman, Spearman, LightArcher, HeavyArcher, Cataphract, "
         "HorseArcher\n"
         "Coordinates start at 0. Use stats units and stats buildings to find IDs.\n"
         "Use stats resources to find chest IDs. Stand on a chest to collect it.\n"};
+}
+
+CommandResult LoggingHandler::handle(const std::string& cmd) {
+    std::istringstream input(cmd);
+    std::string action, type;
+    input >> action;
+    if (action == "set_format") {
+        if (!(input >> type) || !atEnd(input)) {
+            return {false, "Usage: set_format <text|json|csv>"};
+        }
+        return facade_.setLogFormat(type);
+    }
+    if (action != "set_logger") {
+        return passToNext(cmd);
+    }
+
+    const std::string usage = "Usage: set_logger console | file <filename> | null";
+    if (!(input >> type)) {
+        return {false, usage};
+    }
+    std::string filename;
+    if (type == "file") {
+        input >> std::ws;
+        if (input.peek() == '"') {
+            input.get();
+            if (!std::getline(input, filename, '"') || input.eof()) {
+                return {false, usage};
+            }
+        } else {
+            input >> filename;
+        }
+        if (filename.empty() || filename.find('\0') != std::string::npos) {
+            return {false, usage};
+        }
+    }
+    if (!atEnd(input)) {
+        return {false, usage};
+    }
+    return facade_.setLogger(type, filename);
 }

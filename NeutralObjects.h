@@ -9,6 +9,7 @@ public:
     explicit TreasureChest(int gold = 50);
 
     bool interact(Unit& unit) override;
+    const char* getLogName() const noexcept override { return "TreasureChest"; }
     bool isCollected() const noexcept;
 
 private:
@@ -21,6 +22,7 @@ public:
     explicit Trap(int damage = 20);
 
     bool interact(Unit& unit) override;
+    const char* getLogName() const noexcept override { return "Trap"; }
 
 private:
     const int damage;
@@ -37,6 +39,7 @@ public:
     );
 
     bool interact(Unit& unit) override;
+    const char* getLogName() const noexcept override { return "Altar"; }
 
 private:
     const std::shared_ptr<IInteractionStrategy> archerStrategy;
@@ -48,4 +51,5 @@ public:
     EnergySource();
 
     bool interact(Unit& unit) override;
+    const char* getLogName() const noexcept override { return "EnergySource"; }
 };

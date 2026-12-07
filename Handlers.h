@@ -79,3 +79,9 @@ public:
     using Handler::Handler;
     CommandResult handle(const std::string& cmd) override;
 };
+
+class LoggingHandler : public Handler {
+public:
+    using Handler::Handler;
+    CommandResult handle(const std::string& cmd) override;
+};

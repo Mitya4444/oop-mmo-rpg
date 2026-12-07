@@ -1,4 +1,5 @@
 #include "Unit.h"
+#include "GameLog.h"
 
 #include <algorithm>
 #include <chrono>
@@ -150,7 +151,12 @@ int Unit::getMaxHealth() const {
 
 void Unit::restoreHealth(int amount) {
     if (!health.isZero()) {
+        const int previousHealth = health.getValue();
         health.increase(amount);
+        if (field && health.getValue() > previousHealth) {
+            recordGameLog(field->logger_, "INFO", UnitLogSource{*this}, "Restored ",
+                          health.getValue() - previousHealth, " HP to ", *this);
+        }
     }
 }
 
@@ -287,7 +293,12 @@ std::size_t Unit::advanceTurn() {
         temporaryBonuses.end()
     );
 
-    return previousCount - temporaryBonuses.size();
+    const auto expired = previousCount - temporaryBonuses.size();
+    if (field && expired != 0) {
+        recordGameLog(field->logger_, "INFO", UnitLogSource{*this}, expired,
+                      " temporary bonuses expired for ", *this);
+    }
+    return expired;
 }
 
 std::size_t Unit::getActiveTemporaryBonusCount() const {
@@ -319,14 +330,23 @@ int Unit::getY() const {
 }
 
 void Unit::updatePosition(int newX, int newY) {
-    position.x = newX;
-    position.y = newY;
+    const Position previous = position;
+    position = {newX, newY};
+    if (field) {
+        recordGameLog(field->logger_, "INFO", UnitLogSource{*this}, "Moved from (",
+                      previous.x, ',', previous.y, ") to ", *this);
+    }
 }
 
 void Unit::performAttack(Unit& target) {
     if (!health.isZero()) {
         // Броня учитывается только в applyDamage у цели
-        target.takeDamage(getEffectiveAttack());
+        const int damage = getEffectiveAttack();
+        if (field) {
+            recordGameLog(field->logger_, "INFO", UnitLogSource{*this}, "Attack on unit #",
+                          target.getId(), " with ", *this);
+        }
+        target.takeDamage(damage);
     }
 }
 
@@ -357,6 +377,7 @@ void Unit::applyDamage(int damage) {
     }
 
     const auto timestamp = std::chrono::system_clock::now();
+    const auto logger = field ? field->logger_ : std::weak_ptr<ILogger>{};
 
     std::exception_ptr error;
     try {
@@ -380,6 +401,11 @@ void Unit::applyDamage(int damage) {
             field->removeUnit(getX(), getY());
         }
     }
+
+    recordGameLog(logger, "INFO", UnitLogSource{*this}, "Health: ", previousHealth,
+                  " -> ", health.getValue(), " for ", *this);
+    recordGameLog(logger, health.isZero() ? "ALERT" : "INFO", "COMBAT",
+                  "Damage: ", actualDamage, health.isZero() ? ", destroyed " : " to ", *this);
 
     if (error) {
         std::rethrow_exception(error);

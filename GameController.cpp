@@ -1,4 +1,5 @@
 #include "GameController.h"
+#include "GameLog.h"
 
 #include <iostream>
 #include <stdexcept>
@@ -56,6 +57,14 @@ bool GameController::interactWithNeutralObject(int x, int y) {
         return false;
     }
 
+    const NeutralObject* current = field.getNeutralObjectAt(x, y);
+    if (current == object) {
+        recordGameLog(field.logger_, "INFO", "ENV", "Activated ", *current, " by ", *unit,
+                      " at (", x, ',', y, ')');
+    } else {
+        recordGameLog(field.logger_, "INFO", "ENV", "Activated neutral object by ",
+                      *unit, " at (", x, ',', y, ')');
+    }
     return true;
 }
 

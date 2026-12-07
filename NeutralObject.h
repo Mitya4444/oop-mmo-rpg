@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iosfwd>
 #include <memory>
 
 class Unit;
@@ -14,7 +15,10 @@ public:
     virtual ~NeutralObject() = default;
 
     virtual bool interact(Unit& unit) = 0;
+    virtual const char* getLogName() const noexcept { return "NeutralObject"; }
 
 protected:
     const std::shared_ptr<IInteractionStrategy> strategy;
 };
+
+std::ostream& operator<<(std::ostream& out, const NeutralObject& object);

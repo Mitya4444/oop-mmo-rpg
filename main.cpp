@@ -501,7 +501,47 @@ void showScenarios(GameFacade& facade, const GameField& field, const Base& base)
     std::cout << "All scenarios completed successfully.\n";
 }
 
-void runGame(bool automatic) {
+void showLoggingScenarios(GameFacade& facade, GameField& field) {
+    std::cout << "\n=== Log 1: Console text ===\n";
+    showScenarioCommand(facade, "set_logger console");
+    showScenarioCommand(facade, "set_format text");
+    require(field.setTerrain(0, 5, std::make_unique<Forest>()), "Demo terrain change");
+    showScenarioCommand(facade, "create unit swordsman at 5,5");
+    showScenarioCommand(facade, "create unit spearman at 4,5");
+    const Unit* swordsman = field.getUnit(5, 5);
+    const Unit* spearman = field.getUnit(4, 5);
+    require(swordsman && spearman, "Missing demo units");
+    const auto attacker = std::to_string(swordsman->getId());
+    const auto target = std::to_string(spearman->getId());
+    showScenarioCommand(facade, "move unit " + attacker + " to 5,4");
+    showScenarioCommand(facade, "attack unit " + attacker + " target " + target);
+    showScenarioCommand(facade, "heal unit " + attacker + " target " + target);
+
+    std::cout << "\n=== Log 2: JSON file ===\n";
+    showScenarioCommand(facade, "set_logger file game_log.json");
+    showScenarioCommand(facade, "set_format json");
+    showScenarioCommand(facade, "build barracks at 3,3");
+    showScenarioCommand(facade, "research attack_upgrade");
+
+    std::cout << "\n=== Log 3: Disable and enable ===\n";
+    showScenarioCommand(facade, "set_logger null");
+    showScenarioCommand(facade, "create unit lightarcher at 5,3");
+    showScenarioCommand(facade, "set_logger console");
+    showScenarioCommand(facade, "stats units");
+
+    std::cout << "\n=== Log 4: Switch CSV to text ===\n";
+    require(field.setNeutralObjectAt(3, 0, std::make_unique<TreasureChest>(30)),
+            "Missing second demo chest");
+    showScenarioCommand(facade, "set_format csv");
+    showScenarioCommand(facade, "move unit " + attacker + " to 1,0");
+    showScenarioCommand(facade, "collect unit " + attacker + " from 2");
+    showScenarioCommand(facade, "set_format text");
+    showScenarioCommand(facade, "move unit " + attacker + " to 3,0");
+    showScenarioCommand(facade, "collect unit " + attacker + " from 4");
+    std::cout << "All logging scenarios completed successfully.\n";
+}
+
+void runGame(const std::string& mode) {
     Base base(0, 0, 500, 10, 5);
     GameField field(6, 6, 10);
     GameFacade facade(base, field);
@@ -515,7 +555,11 @@ void runGame(bool automatic) {
     require(field.setNeutralObjectAt(4, 2, std::make_unique<Altar>()), "Altar");
     require(field.setNeutralObjectAt(2, 2, std::make_unique<EnergySource>()), "EnergySource");
 
-    if (automatic) {
+    if (mode == "--log-demo") {
+        showLoggingScenarios(facade, field);
+        return;
+    }
+    if (mode.empty()) {
         showScenarios(facade, field, base);
         return;
     }
@@ -533,25 +577,27 @@ void runGame(bool automatic) {
         const auto last = input.find_last_not_of(" \t\r\n");
         std::cout << "[Command] " << input << '\n';
         if (input.compare(first, last - first + 1, "exit") == 0) {
-            std::cout << "OK: Game finished\n";
+            runCommand(facade, input);
             break;
         }
         std::string action;
         std::istringstream(input) >> action;
-        if (runCommand(facade, input) && action != "stats" && action != "help") {
+        if (runCommand(facade, input) && action != "stats" && action != "help" &&
+            action != "set_logger" && action != "set_format") {
             printBoard(field, base);
         }
     }
 }
 
 int main(int argc, char* argv[]) {
-    if (argc > 2 || (argc == 2 && std::string(argv[1]) != "--demo" &&
-                     std::string(argv[1]) != "--interactive")) {
-        std::cerr << "Usage: game [--demo|--interactive]\n";
+    const std::string mode = argc > 1 ? argv[1] : "";
+    if (argc > 2 || (argc == 2 && mode != "--demo" && mode != "--interactive" &&
+                     mode != "--log-demo")) {
+        std::cerr << "Usage: game [--demo|--interactive|--log-demo]\n";
         return 1;
     }
     try {
-        if (argc == 2 && std::string(argv[1]) == "--demo") {
+        if (mode == "--demo") {
             scenario1();
             scenario2();
             scenario3();
@@ -560,7 +606,7 @@ int main(int argc, char* argv[]) {
             scenario6();
             std::cout << "All scenarios completed successfully." << std::endl;
         } else {
-            runGame(argc == 1);
+            runGame(mode);
         }
     }
     catch (const std::exception& error) {
